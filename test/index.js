@@ -19,6 +19,20 @@ test('empty feed', function(t) {
     t.equal(feed.xml(), expectedOutput.defaultOneItem);
 });
 
+test('constructor items can omit categories', function(t) {
+    t.plan(2);
+    var feed = new RSS({}, [
+        { title: 'Uncategorized item' },
+        { title: 'Categorized item', categories: ['News'] }
+    ]);
+    var output = feed.xml();
+
+    t.ok(output.indexOf('<title><![CDATA[Uncategorized item]]></title>') !== -1,
+        'renders an item without categories');
+    t.equal((output.match(/<category>/g) || []).length, 1,
+        'only renders a category for the item that supplies one');
+});
+
 test('indentation', function(t) {
     t.plan(4);
     var feed = new RSS({
